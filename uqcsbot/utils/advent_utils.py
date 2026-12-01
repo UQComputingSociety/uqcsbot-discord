@@ -27,7 +27,7 @@ from uqcsbot.models import AOCRegistrations
 
 # Days in Advent of Code. List of numbers 1 to 25.
 ADVENT_DAYS = list(range(1, 25 + 1))
-ADVENT_NUMERALS = roman_numerals = [
+ADVENT_NUMERALS = [
     "I",
     "II",
     "III",
@@ -550,4 +550,4 @@ def build_leaderboard(
 def get_thread_name() -> str:
     current_time = datetime.now()
 
-    return f"{current_time.year} Day {ADVENT_NUMERALS[current_time.day]} (Spoilers)"
+    return f"{current_time.year} Day {ADVENT_NUMERALS[current_time.day - 1]} (Spoilers)"
