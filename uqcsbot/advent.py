@@ -434,11 +434,17 @@ class Advent(commands.Cog):
         """
         The function used within the AOC reminder when each challenge starts.
         """
-        await self.channel.send(
+        message = await self.channel.send(
             f"{self.role.mention} Today's Advent of Code puzzle has been released. Good luck!",
             allowed_mentions=discord.AllowedMentions(
                 everyone=False, users=False, roles=True
             ),
+        )
+
+        current_time = datetime.now()
+
+        await message.create_thread(
+            name=f"{current_time.year} Day {current_time.day} (Spoilers)"
         )
 
     def _get_previous_winner_aoc_ids(self, year: int) -> List[int]:
