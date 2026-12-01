@@ -27,6 +27,39 @@ from uqcsbot.models import AOCRegistrations
 
 # Days in Advent of Code. List of numbers 1 to 25.
 ADVENT_DAYS = list(range(1, 25 + 1))
+ADVENT_NUMERALS = [
+    "I",
+    "II",
+    "III",
+    "IV",
+    "V",
+    "VI",
+    "VII",
+    "VIII",
+    "IX",
+    "X",
+    "XI",
+    "XII",
+    "XIII",
+    "XIV",
+    "XV",
+    "XVI",
+    "XVII",
+    "XVIII",
+    "XIX",
+    "XX",
+    "XXI",
+    "XXII",
+    "XXIII",
+    "XXIV",
+    "XXV",
+    "XXVI",
+    "XXVII",
+    "XXVIII",
+    "XXIX",
+    "XXX",
+    "XXXI",
+]
 
 # type aliases for documentation purposes.
 Day = int  # from 1 to 25
@@ -512,3 +545,9 @@ def build_leaderboard(
             leaderboard.extend(column.calculation(member, id, day))
 
     return leaderboard
+
+
+def get_thread_name() -> str:
+    current_time = datetime.now()
+
+    return f"{current_time.year} Day {ADVENT_NUMERALS[current_time.day - 1]} (Spoilers)"

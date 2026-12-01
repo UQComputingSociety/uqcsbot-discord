@@ -26,6 +26,7 @@ from uqcsbot.utils.advent_utils import (
     build_leaderboard,
     render_leaderboard_to_image,
     render_leaderboard_to_text,
+    get_thread_name,
 )
 
 # Leaderboard API URL with placeholders for year and code.
@@ -434,12 +435,14 @@ class Advent(commands.Cog):
         """
         The function used within the AOC reminder when each challenge starts.
         """
-        await self.channel.send(
+        message = await self.channel.send(
             f"{self.role.mention} Today's Advent of Code puzzle has been released. Good luck!",
             allowed_mentions=discord.AllowedMentions(
                 everyone=False, users=False, roles=True
             ),
         )
+
+        await message.create_thread(name=get_thread_name())
 
     def _get_previous_winner_aoc_ids(self, year: int) -> List[int]:
         """
