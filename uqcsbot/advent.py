@@ -26,6 +26,7 @@ from uqcsbot.utils.advent_utils import (
     build_leaderboard,
     render_leaderboard_to_image,
     render_leaderboard_to_text,
+    get_thread_name,
 )
 
 # Leaderboard API URL with placeholders for year and code.
@@ -441,11 +442,7 @@ class Advent(commands.Cog):
             ),
         )
 
-        current_time = datetime.now()
-
-        await message.create_thread(
-            name=f"{current_time.year} Day {current_time.day} (Spoilers)"
-        )
+        await message.create_thread(name=get_thread_name())
 
     def _get_previous_winner_aoc_ids(self, year: int) -> List[int]:
         """
