@@ -599,8 +599,21 @@ The arguments for the command have a bit of nuance. They are as follow:
         """
         Display an advent of code leaderboard.
         """
+        now = datetime.now()
         if year is None:
-            year = datetime.now().year
+            year = now.year
+
+        if year < 2015:
+            await interaction.response.send_message(
+                f"Advent of Code started in 2015, so there is no leaderboard for {year}."
+            )
+            return
+
+        if year > now.year or (year == now.year and now.month < 12):
+            await interaction.response.send_message(
+                f"Advent of Code {year} has not started yet."
+            )
+            return
 
         max_valid_day = self._get_days_count(year, code)
         if (not day is None) and (day not in ADVENT_DAYS or day > max_valid_day):
