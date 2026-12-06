@@ -157,7 +157,7 @@ class LeaderboardView(discord.ui.View):
         leaderboard_style: str,
         sortby: Optional[SortingMethod],
         max_day: Day,
-        heretics: bool = False,
+        heretics: bool,
     ):
         super().__init__(timeout=self.TIMEOUT)
 
@@ -584,6 +584,7 @@ The arguments for the command have a bit of nuance. They are as follow:
         code="The leaderboard code. Defaults to the UQCS leaderboard.",
         sortby="The method to sort the leaderboard.",
         leaderboard_style="The display format of the leaderboard. See the help menu for more information.",
+        heretics="If True, adds a ಠ_ಠ annotation to those who have committed AoC heresy.",
     )
     async def leaderboard_command(
         self,
@@ -593,7 +594,7 @@ The arguments for the command have a bit of nuance. They are as follow:
         code: int = UQCS_LEADERBOARD,
         sortby: Optional[SortingMethod] = None,
         leaderboard_style: Optional[str] = None,
-        heretics: Optional[bool] = False,
+        heretics: bool = False,
     ):
         """
         Display an advent of code leaderboard.

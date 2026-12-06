@@ -390,7 +390,6 @@ class LeaderboardColumn:
         """
 
         def format_name(member: Member, _: int, __: Optional[int]) -> Leaderboard:
-            days = ADVENT_DAYS
             is_heretic = any(
                 len(member.times[day]) < 2 and len(member.times[day + 1]) > 0
                 for day in range(1, max_day)
