@@ -599,21 +599,35 @@ The arguments for the command have a bit of nuance. They are as follow:
         """
         Display an advent of code leaderboard.
         """
+        now = datetime.now()
+        latest_year = now.year if now.month == 12 else now.year - 1
         if year is None:
-            year = datetime.now().year
+            year = latest_year
 
-        max_valid_day = self._get_days_count(year, code)
-        if (not day is None) and (day not in ADVENT_DAYS or day > max_valid_day):
+        if year < 2015 or year > latest_year:
             await interaction.response.send_message(
-                f"The day given is not a valid advent of code day for year {year}."
+                f"Advent of Code leaderboards are only available from 2015 to {latest_year}."
+            )
+            return
+
+        await interaction.response.defer(thinking=True)
+
+        try:
+            max_valid_day = self._get_days_count(year, code)
+        except InvalidHTTPSCode:
+            await interaction.edit_original_response(
+                content="Error fetching leaderboard data. Check the leaderboard code and year. If this keeps occurring, reach out to committee, as this may be due to an invalid session token."
+            )
+            return
+        if (not day is None) and (day not in ADVENT_DAYS or day > max_valid_day):
+            await interaction.edit_original_response(
+                content=f"The day given is not a valid advent of code day for year {year}."
             )
             return
 
         # Limit to max valid day if day is provided
         if day:
             max_valid_day = min(day, max_valid_day)
-
-        await interaction.response.defer(thinking=True)
 
         if sortby is None:
             sortby = "Star 1 & 2 Time" if day else "Total Stars"
