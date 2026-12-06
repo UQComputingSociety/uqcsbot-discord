@@ -384,7 +384,7 @@ class LeaderboardColumn:
         )
 
     @staticmethod
-    def name_column(bot: UQCSBot):
+    def name_column(bot: UQCSBot, max_day: Day = 25, show_heretic: bool = False):
         """
         A column listing each name.
         """
@@ -392,11 +392,13 @@ class LeaderboardColumn:
         def format_name(member: Member, _: int, __: Optional[int]) -> Leaderboard:
             days = ADVENT_DAYS
             is_heretic = any(
-                len(member.times[day1]) < 2 and len(member.times[day2]) > 0
-                for day1, day2 in zip(days, days[1:])
+                len(member.times[day]) < 2 and len(member.times[day + 1]) > 0
+                for day in range(1, max_day)
             )
             heretic_prefix = (
-                [ColourFragment("ಠ_ಠ ", HERETIC_COLOUR)] if is_heretic else []
+                [ColourFragment("ಠ_ಠ ", HERETIC_COLOUR)]
+                if show_heretic and is_heretic
+                else []
             )
 
             if not (discord_userid := member.get_discord_userid(bot)):
@@ -420,7 +422,7 @@ class LeaderboardColumn:
 
 
 def parse_leaderboard_column_string(
-    s: str, bot: UQCSBot, max_day: Day
+    s: str, bot: UQCSBot, max_day: Day, show_heretic: bool = False
 ) -> List[LeaderboardColumn]:
     """
     Create a list of columns corresponding to the given string. The characters in the string can be:
@@ -468,7 +470,7 @@ def parse_leaderboard_column_string(
             case _:
                 pass
     columns.append(LeaderboardColumn.padding_column())
-    columns.append(LeaderboardColumn.name_column(bot))
+    columns.append(LeaderboardColumn.name_column(bot, max_day, show_heretic))
     return columns
 
 
@@ -536,7 +538,7 @@ def render_leaderboard_to_image(leaderboard: Tuple[str | ColourFragment, ...]) -
         else:
             draw.text((PAD, PAD), text, font=font, fill=colour)  # type: ignore
     y = 5
-    for line in layers[HERETIC_COLOUR].split("\n"):
+    for line in layers.get(HERETIC_COLOUR, "").split("\n"):
         draw.text(
             (PAD, PAD + y),
             line.replace(" ", "  "),
