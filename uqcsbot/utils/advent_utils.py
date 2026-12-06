@@ -395,8 +395,6 @@ class LeaderboardColumn:
                 len(member.times[day1]) < 2 and len(member.times[day2]) > 0
                 for day1, day2 in zip(days, days[1:])
             )
-            if is_heretic:
-                print(member.name, [len(member.times[day]) for day in days])
             heretic_prefix = (
                 [ColourFragment("ಠ_ಠ ", HERETIC_COLOUR)] if is_heretic else []
             )
