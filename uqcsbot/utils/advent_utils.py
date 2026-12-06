@@ -93,6 +93,7 @@ FG_COLOUR = "#cccccc"
 HL_COLOUR = "#009900"
 GOLD_COLOUR = "#ffff66"
 SILVER_COLOUR = "#9999cc"
+HERETIC_COLOUR = "#ffaaaa"
 
 
 class InvalidHTTPSCode(Exception):
@@ -383,18 +384,28 @@ class LeaderboardColumn:
         )
 
     @staticmethod
-    def name_column(bot: UQCSBot):
+    def name_column(bot: UQCSBot, max_day: Day = 25, show_heretic: bool = False):
         """
         A column listing each name.
         """
 
         def format_name(member: Member, _: int, __: Optional[int]) -> Leaderboard:
+            is_heretic = any(
+                len(member.times[day]) < 2 and len(member.times[day + 1]) > 0
+                for day in range(1, max_day)
+            )
+            heretic_prefix = (
+                [ColourFragment("ಠ_ಠ ", HERETIC_COLOUR)]
+                if show_heretic and is_heretic
+                else []
+            )
+
             if not (discord_userid := member.get_discord_userid(bot)):
-                return [member.name]
+                return heretic_prefix + [member.name]
             if not (discord_user := bot.uqcs_server.get_member(discord_userid)):
-                return [member.name]
+                return heretic_prefix + [member.name]
             # Don't actually ping as leaderboard is called many times
-            return [
+            return heretic_prefix + [
                 ColourFragment(member.name, HL_COLOUR),
                 f" (@{discord_user.display_name})",
             ]
@@ -410,7 +421,7 @@ class LeaderboardColumn:
 
 
 def parse_leaderboard_column_string(
-    s: str, bot: UQCSBot, max_day: Day
+    s: str, bot: UQCSBot, max_day: Day, show_heretic: bool = False
 ) -> List[LeaderboardColumn]:
     """
     Create a list of columns corresponding to the given string. The characters in the string can be:
@@ -458,7 +469,7 @@ def parse_leaderboard_column_string(
             case _:
                 pass
     columns.append(LeaderboardColumn.padding_column())
-    columns.append(LeaderboardColumn.name_column(bot))
+    columns.append(LeaderboardColumn.name_column(bot, max_day, show_heretic))
     return columns
 
 
@@ -505,6 +516,9 @@ def render_leaderboard_to_image(leaderboard: Tuple[str | ColourFragment, ...]) -
     # fallback fonts.
     # font must also be monospace, in order for the colour layers to be aligned.
     font = PIL.ImageFont.truetype("./uqcsbot/static/NotoSansMono-Regular.ttf", 20)
+    hetetic_font = PIL.ImageFont.truetype(
+        "./uqcsbot/static/NotoSansKannada-Regular.ttf", 20
+    )
 
     img = PIL.Image.new("RGB", (1, 1))
     draw = PIL.ImageDraw.Draw(img)
@@ -518,7 +532,19 @@ def render_leaderboard_to_image(leaderboard: Tuple[str | ColourFragment, ...]) -
 
     # draw each layer. layers should be disjoint
     for colour, text in layers.items():
-        draw.text((PAD, PAD), text, font=font, fill=colour)  # type: ignore
+        if colour == HERETIC_COLOUR:
+            continue
+        else:
+            draw.text((PAD, PAD), text, font=font, fill=colour)  # type: ignore
+    y = 5
+    for line in layers.get(HERETIC_COLOUR, "").split("\n"):
+        draw.text(
+            (PAD, PAD + y),
+            line.replace(" ", "  "),
+            font=hetetic_font,
+            fill=HERETIC_COLOUR,
+        )
+        y += 26
 
     buf = BytesIO()
     img.save(buf, format="PNG", optimize=True)

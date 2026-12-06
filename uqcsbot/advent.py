@@ -157,6 +157,7 @@ class LeaderboardView(discord.ui.View):
         leaderboard_style: str,
         sortby: Optional[SortingMethod],
         max_day: Day,
+        heretics: bool,
     ):
         super().__init__(timeout=self.TIMEOUT)
 
@@ -172,6 +173,7 @@ class LeaderboardView(discord.ui.View):
         self.timestamp = datetime.now()
         self.basename = f"advent_{self.code}_{self.year}_{self.day}"
         self.max_day = max_day
+        self.heretics = heretics
 
         # can be changed by interaction
         self._visible_members = members[: self.TRUNCATED_COUNT]
@@ -183,7 +185,7 @@ class LeaderboardView(discord.ui.View):
     def _build_leaderboard(self, members: List[Member]) -> Leaderboard:
         return build_leaderboard(
             parse_leaderboard_column_string(
-                self.leaderboard_style, self.bot, self.max_day
+                self.leaderboard_style, self.bot, self.max_day, self.heretics
             ),
             members,
             self.day,
@@ -582,6 +584,7 @@ The arguments for the command have a bit of nuance. They are as follow:
         code="The leaderboard code. Defaults to the UQCS leaderboard.",
         sortby="The method to sort the leaderboard.",
         leaderboard_style="The display format of the leaderboard. See the help menu for more information.",
+        heretics="If True, adds a ಠ_ಠ annotation to those who have committed AoC heresy.",
     )
     async def leaderboard_command(
         self,
@@ -591,6 +594,7 @@ The arguments for the command have a bit of nuance. They are as follow:
         code: int = UQCS_LEADERBOARD,
         sortby: Optional[SortingMethod] = None,
         leaderboard_style: Optional[str] = None,
+        heretics: bool = False,
     ):
         """
         Display an advent of code leaderboard.
@@ -668,6 +672,7 @@ The arguments for the command have a bit of nuance. They are as follow:
                 leaderboard_style,
                 sortby,
                 max_valid_day,
+                heretics,
             )
             await interaction.edit_original_response(**view.make_message_arguments())
 
