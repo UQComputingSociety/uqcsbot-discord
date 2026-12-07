@@ -4,6 +4,7 @@ from discord.ext import commands
 from random import choice, random
 import re
 
+
 from uqcsbot.bot import UQCSBot
 from uqcsbot.cog import UQCSBotCog
 from uqcsbot.models import YellingBans
@@ -67,17 +68,37 @@ def yelling_exemptor(input_args: List[str] = ["text"]) -> Callable[..., Any]:
 class Yelling(commands.Cog):
     CHANNEL_NAME = "yelling"
 
+    CODE_BLOCK = re.compile(r"```(?:(\w+)\n)?([\s\S]*?)```")
+    ANSI_ESCAPE = re.compile(r"\x1b(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+
     def __init__(self, bot: UQCSBot):
         self.bot = bot
         self.bot.schedule_task(
             self.clear_bans, trigger="cron", hour=17, timezone="Australia/Brisbane"
         )
 
+    def strip_ansi(self, content: str) -> str:
+        """Strips ansi escape sequences from given string."""
+        return self.ANSI_ESCAPE.sub("", content)
+
+    def extract_visible_text(self, content: str) -> List[str]:
+        """Returns the visible text part of a given discord message."""
+        contents: List[str] = [self.CODE_BLOCK.sub(" ", content)]
+
+        for match in self.CODE_BLOCK.finditer(content):
+            lang, code = match.group(1), match.group(2).strip()
+            if lang == "ansi":
+                code = self.strip_ansi(code)
+            contents.append(code)
+
+        return contents
+
     def extract_text(self, msg: discord.Message) -> str:
         """Extracts the text from user message or poll or forwarded message."""
         extracted_text: List[str] = []
+
         if msg.content:
-            extracted_text.append(msg.content)
+            extracted_text.extend(self.extract_visible_text(msg.content))
 
         if msg.poll:
             extracted_text.append(msg.poll.question)
@@ -86,7 +107,7 @@ class Yelling(commands.Cog):
 
         for snapshot in msg.message_snapshots:
             if snapshot.content:
-                extracted_text.append(snapshot.content)
+                extracted_text.extend(self.extract_visible_text(snapshot.content))
 
         return " ".join(extracted_text)
 
