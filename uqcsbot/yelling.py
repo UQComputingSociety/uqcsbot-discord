@@ -4,6 +4,7 @@ from discord.ext import commands
 from random import choice, random
 import re
 
+
 from uqcsbot.bot import UQCSBot
 from uqcsbot.cog import UQCSBotCog
 from uqcsbot.models import YellingBans
@@ -90,15 +91,19 @@ class Yelling(commands.Cog):
         text = content[: match.start()] + content[match.end() :]
         return lang, code, text.strip()
 
+    def extract_visible_text(self, content: str) -> str:
+        """Returns all the visible part of a given discord message"""
+        lang, code, text = self.extract_code_block(content)
+        if lang == "ansi":
+            code = self.strip_ansi(code)
+        return f"{text} {code}"
+
     def extract_text(self, msg: discord.Message) -> str:
         """Extracts the text from user message or poll or forwarded message."""
         extracted_text: List[str] = []
 
         if msg.content:
-            lang, code, text = self.extract_code_block(msg.content)
-            extracted_text.append(text)
-            if lang == "ansi":
-                extracted_text.append(self.strip_ansi(code))
+            extracted_text.append(self.extract_visible_text(msg.content))
 
         if msg.poll:
             extracted_text.append(msg.poll.question)
@@ -107,10 +112,7 @@ class Yelling(commands.Cog):
 
         for snapshot in msg.message_snapshots:
             if snapshot.content:
-                lang, code, text = self.extract_code_block(snapshot.content)
-                extracted_text.append(text)
-                if lang == "ansi":
-                    extracted_text.append(self.strip_ansi(code))
+                extracted_text.append(self.extract_visible_text(snapshot.content))
 
         return " ".join(extracted_text)
 
