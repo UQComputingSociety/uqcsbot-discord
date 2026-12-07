@@ -67,17 +67,38 @@ def yelling_exemptor(input_args: List[str] = ["text"]) -> Callable[..., Any]:
 class Yelling(commands.Cog):
     CHANNEL_NAME = "yelling"
 
+    CODE_BLOCK = re.compile(r"```(\w*)\n?([\s\S]*?)```")
+    ANSI_ESCAPE = re.compile(r"\x1b(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])")
+
     def __init__(self, bot: UQCSBot):
         self.bot = bot
         self.bot.schedule_task(
             self.clear_bans, trigger="cron", hour=17, timezone="Australia/Brisbane"
         )
 
+    def strip_ansi(self, content: str) -> str:
+        """Strips ansi escape sequences from given string."""
+        return self.ANSI_ESCAPE.sub("", content)
+
+    def extract_code_block(self, content: str) -> tuple[str | None, str, str]:
+        """Returns the language and content of a code block if any."""
+        match = self.CODE_BLOCK.search(content)
+        if match is None:
+            return None, "", content
+        lang = match.group(1)
+        code = match.group(2).strip()
+        text = content[: match.start()] + content[match.end() :]
+        return lang, code, text.strip()
+
     def extract_text(self, msg: discord.Message) -> str:
         """Extracts the text from user message or poll or forwarded message."""
         extracted_text: List[str] = []
+
         if msg.content:
-            extracted_text.append(msg.content)
+            lang, code, text = self.extract_code_block(msg.content)
+            extracted_text.append(text)
+            if lang == "ansi":
+                extracted_text.append(self.strip_ansi(code))
 
         if msg.poll:
             extracted_text.append(msg.poll.question)
@@ -86,7 +107,10 @@ class Yelling(commands.Cog):
 
         for snapshot in msg.message_snapshots:
             if snapshot.content:
-                extracted_text.append(snapshot.content)
+                lang, code, text = self.extract_code_block(snapshot.content)
+                extracted_text.append(text)
+                if lang == "ansi":
+                    extracted_text.append(self.strip_ansi(code))
 
         return " ".join(extracted_text)
 
