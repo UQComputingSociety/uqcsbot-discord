@@ -619,15 +619,12 @@ The arguments for the command have a bit of nuance. They are as follow:
                 content="Error fetching leaderboard data. Check the leaderboard code and year. If this keeps occurring, reach out to committee, as this may be due to an invalid session token."
             )
             return
-        if (not day is None) and (day not in ADVENT_DAYS or day > max_valid_day):
+
+        if (day is not None) and (day < 1 or day > max_valid_day):
             await interaction.edit_original_response(
-                content=f"The day given is not a valid advent of code day for year {year}."
+                content=f"Day {day} is not a valid Advent of Code day for year {year}."
             )
             return
-
-        # Limit to max valid day if day is provided
-        if day:
-            max_valid_day = min(day, max_valid_day)
 
         if sortby is None:
             sortby = "Star 1 & 2 Time" if day else "Total Stars"
